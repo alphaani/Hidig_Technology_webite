@@ -1,0 +1,30 @@
+{
+  "name": "dayah-technologies",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dayah Technologies Corporate Website & Admin Platform",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm --workspace=client run dev",
+    "dev:server": "npm --workspace=server run dev",
+    "build": "npm --workspace=client run build",
+    "build:server": "npm --workspace=server run build",
+    "build:all": "npm run build && npm run build:server",
+    "preview": "npm --workspace=client run preview",
+    "lint": "npm --workspace=client run lint",
+    "typecheck": "npm --workspace=client run typecheck",
+    "typecheck:server": "npm --workspace=server run typecheck",
+    "typecheck:all": "npm run typecheck && npm run typecheck:server",
+    "test:server": "npx tsx --test server/tests/api.test.ts",
+    "prisma:generate": "npx prisma generate --schema=prisma/schema.prisma",
+    "prisma:migrate": "npx prisma migrate dev --schema=prisma/schema.prisma",
+    "prisma:seed": "npx tsx prisma/seed.ts"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
