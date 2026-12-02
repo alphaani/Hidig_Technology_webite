@@ -151,7 +151,7 @@ export function ProjectDetailPage() {
                   <ProjectMockup variant={activeSlide.variant} title={project.title} />
                 )}
 
-                <div className="mt-3 flex items-center justify-between text-xs text-text-muted px-1">
+                <div className="mt-3 flex flex-col gap-1 px-1 text-xs text-text-muted sm:flex-row sm:items-center sm:justify-between">
                   <span className="font-mono text-[11px] text-silver">{activeSlide.label}</span>
                   <span>{activeSlide.caption}</span>
                 </div>

@@ -143,7 +143,7 @@ export function Footer() {
                 {email && email.includes('@') ? (
                   <a
                     href={`mailto:${email}`}
-                    className="text-silver-light hover:text-text-primary transition-colors"
+                    className="break-all text-silver-light hover:text-text-primary transition-colors"
                   >
                     {email}
                   </a>

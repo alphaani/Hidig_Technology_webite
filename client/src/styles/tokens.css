@@ -43,9 +43,9 @@
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 
   /* Fluid Editorial Scale */
-  --text-display-xl: clamp(2.5rem, 4.8vw + 1rem, 4.75rem);
-  --text-display-lg: clamp(2rem, 3.6vw + 0.85rem, 3.5rem);
-  --text-h1: clamp(1.875rem, 2.6vw + 0.85rem, 2.75rem);
+  --text-display-xl: clamp(2rem, 4.4vw + 0.85rem, 4.5rem);
+  --text-display-lg: clamp(1.75rem, 3.4vw + 0.75rem, 3.25rem);
+  --text-h1: clamp(1.625rem, 2.5vw + 0.75rem, 2.75rem);
   --text-h2: clamp(1.5rem, 1.8vw + 0.8rem, 2.125rem);
   --text-h3: clamp(1.25rem, 1vw + 0.75rem, 1.5rem);
   --text-h4: 1.125rem;

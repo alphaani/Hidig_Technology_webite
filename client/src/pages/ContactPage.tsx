@@ -132,7 +132,7 @@ export function ContactPage() {
                       {email && email.includes('@') ? (
                         <a
                           href={`mailto:${email}`}
-                          className="text-text-primary font-medium hover:underline"
+                          className="break-all text-text-primary font-medium hover:underline"
                         >
                           {email}
                         </a>

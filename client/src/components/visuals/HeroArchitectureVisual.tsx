@@ -105,7 +105,7 @@ export function HeroArchitectureVisual({
 
       {/* Interactive Practice Tabs */}
       <div
-        className="mt-4 grid grid-cols-3 gap-2"
+        className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3"
         role="tablist"
         aria-label="HIDIG Practice Areas"
       >

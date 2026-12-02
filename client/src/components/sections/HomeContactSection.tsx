@@ -27,11 +27,12 @@ export function HomeContactSection() {
                   Let&apos;s discuss how technology can help you achieve your goals.
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                   <LinkButton
                     to="/contact"
                     variant="ink"
                     size="lg"
+                    className="w-full sm:w-auto"
                     rightIcon={<ArrowRight className="h-4 w-4" />}
                   >
                     Contact Our Team
@@ -44,8 +45,8 @@ export function HomeContactSection() {
                       rel="noreferrer"
                       variant="secondary"
                       size="lg"
-                      className="border-light-ink/25 text-light-ink hover:bg-light-bg hover:border-light-ink"
-                      leftIcon={<MessageCircle className="h-4 w-4" />}
+                      className="w-full sm:w-auto border-light-ink/25 text-light-ink hover:bg-light-bg hover:border-light-ink"
+                      leftIcon={<MessageCircle className="h-4 w-4 shrink-0" />}
                     >
                       WhatsApp Us{whatsappNumber ? ` (${whatsappNumber})` : ''}
                     </ExternalLinkButton>
@@ -54,8 +55,8 @@ export function HomeContactSection() {
                       to="/contact"
                       variant="secondary"
                       size="lg"
-                      className="border-light-ink/25 text-light-ink hover:bg-light-bg hover:border-light-ink"
-                      leftIcon={<MessageCircle className="h-4 w-4" />}
+                      className="w-full sm:w-auto border-light-ink/25 text-light-ink hover:bg-light-bg hover:border-light-ink"
+                      leftIcon={<MessageCircle className="h-4 w-4 shrink-0" />}
                     >
                       Request WhatsApp &amp; Call
                     </LinkButton>
@@ -83,7 +84,7 @@ export function HomeContactSection() {
                     {email && email.includes('@') ? (
                       <a
                         href={`mailto:${email}`}
-                        className="mt-1 block text-base font-medium text-light-ink hover:underline"
+                        className="mt-1 block break-all text-base font-medium text-light-ink hover:underline"
                       >
                         {email}
                       </a>

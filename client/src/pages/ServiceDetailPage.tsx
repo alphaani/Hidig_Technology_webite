@@ -56,8 +56,8 @@ export function ServiceDetailPage() {
           <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-8">
               <Eyebrow index={service.index} label={service.category} />
-              <div className="mt-5 flex items-center gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-[4px] border border-border-strong bg-surface text-silver-light">
+              <div className="mt-5 flex items-start gap-4 sm:items-center">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[4px] border border-border-strong bg-surface text-silver-light">
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h1 className="type-display-lg text-text-primary">{service.title}</h1>

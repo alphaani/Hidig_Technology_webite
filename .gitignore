@@ -4,12 +4,16 @@ node_modules/
 .pnp.js
 
 # Build outputs
+
+gitignore
 dist/
 build/
 client/dist/
 server/dist/
 
+
 # Environment variables
+.env.example
 .env
 .env.local
 .env.*.local
