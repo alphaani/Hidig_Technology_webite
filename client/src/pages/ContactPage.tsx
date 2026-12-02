@@ -8,9 +8,8 @@ import { Button, ExternalLinkButton } from '@/components/ui/Button';
 import { Container, Section } from '@/components/ui/Container';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Surface } from '@/components/ui/Surface';
-import { servicesData } from '@/data/servicesData';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { DEFAULT_SITE_CONFIG, usePublicSettings } from '@/hooks/usePublicCms';
+import { DEFAULT_SITE_CONFIG, usePublicServices, usePublicSettings } from '@/hooks/usePublicCms';
 import { apiRequest } from '@/lib/apiClient';
 
 const inquirySchema = z.object({
@@ -34,6 +33,7 @@ export function ContactPage() {
   >(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const { data: siteConfig } = usePublicSettings();
+  const { data: liveServices = [] } = usePublicServices();
 
   const email = siteConfig?.email ?? DEFAULT_SITE_CONFIG.email;
   const phone = siteConfig?.phone ?? DEFAULT_SITE_CONFIG.phone;
@@ -103,7 +103,7 @@ export function ContactPage() {
                 <h1 className="mt-5 type-display-lg text-text-primary">
                   Have a project in mind?
                 </h1>
-                <p className="mt-4 text-base leading-relaxed text-text-muted">
+                <p className="mt-4 text-base leading-relaxed text-text-primary">
                   Let&apos;s discuss how technology can help you achieve your goals. Share your
                   requirements below and our team will respond promptly.
                 </p>
@@ -116,11 +116,11 @@ export function ContactPage() {
                   </span>
                 </div>
 
-                <ul className="space-y-4 text-sm text-text-muted">
+                <ul className="space-y-4 text-sm text-text-primary">
                   <li className="flex items-start gap-3">
                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-silver-light" />
                     <div>
-                      <span className="block text-xs text-text-muted">Office Location</span>
+                      <span className="block text-xs text-text-primary">Office Location</span>
                       <span className="text-text-primary font-medium">{location}</span>
                     </div>
                   </li>
@@ -128,7 +128,7 @@ export function ContactPage() {
                   <li className="flex items-start gap-3">
                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-silver-light" />
                     <div>
-                      <span className="block text-xs text-text-muted">Business Email</span>
+                      <span className="block text-xs text-text-primary">Business Email</span>
                       {email && email.includes('@') ? (
                         <a
                           href={`mailto:${email}`}
@@ -145,7 +145,7 @@ export function ContactPage() {
                   <li className="flex items-start gap-3">
                     <Phone className="mt-0.5 h-4 w-4 shrink-0 text-silver-light" />
                     <div>
-                      <span className="block text-xs text-text-muted">Telephone</span>
+                      <span className="block text-xs text-text-primary">Telephone</span>
                       <span className="text-text-primary">{phone}</span>
                     </div>
                   </li>
@@ -295,7 +295,7 @@ export function ContactPage() {
                         Service Required *
                       </label>
                       <select id="service" className={inputClass} {...register('service')}>
-                        {servicesData.map((service) => (
+                        {liveServices.map((service) => (
                           <option key={service.slug} value={service.title}>
                             {service.title}
                           </option>

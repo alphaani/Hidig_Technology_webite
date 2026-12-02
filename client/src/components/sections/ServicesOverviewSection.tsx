@@ -17,7 +17,7 @@ export function ServicesOverviewSection() {
   const { data: servicesList } = usePublicServices();
 
   const coreServices = servicesList.slice(0, 4);
-  const infraServices = servicesList.slice(4, 8);
+  const infraServices = servicesList.slice(4);
 
   const [selectedSlug, setSelectedSlug] = useState(coreServices[0]?.slug ?? 'software-development');
   const activeCore =
@@ -32,7 +32,7 @@ export function ServicesOverviewSection() {
             <div>
               <Eyebrow index="02" label="Our Services" />
               <h2 className="mt-4 type-h1 text-text-primary max-w-2xl">
-                Eight Core Technology Disciplines Built for Real Organizations
+                Core Technology Disciplines Built for Real Organizations
               </h2>
             </div>
             <LinkButton
@@ -165,7 +165,8 @@ export function ServicesOverviewSection() {
           </div>
         )}
 
-        {/* PART B: Infrastructure, Support, Cybersecurity & AI Grid (05–08) */}
+        {/* PART B: Infrastructure, Support, Cybersecurity & AI Grid */}
+        {infraServices.length > 0 && (
         <div className="mt-14">
           <p className="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-silver">
             IT Support, Networking &amp; CCTV, Cybersecurity, Marketing &amp; AI
@@ -204,6 +205,7 @@ export function ServicesOverviewSection() {
             })}
           </div>
         </div>
+        )}
       </Container>
     </Section>
   );

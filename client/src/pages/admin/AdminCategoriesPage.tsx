@@ -44,6 +44,9 @@ export function AdminCategoriesPage() {
       setDescription('');
       setFeedback({ tone: 'success', message: 'Category added.' });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'categories', kind] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'services'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'projects'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'insights'] });
     },
     onError: (err) => {
       setFeedback({
@@ -59,6 +62,9 @@ export function AdminCategoriesPage() {
       setDeleteId(null);
       setFeedback({ tone: 'success', message: 'Category deleted.' });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'categories', kind] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'services'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'projects'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'insights'] });
     },
     onError: (err) => {
       setDeleteId(null);

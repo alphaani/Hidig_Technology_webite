@@ -8,21 +8,15 @@ import { CmsStatusBar } from '@/components/ui/CmsStatusBar';
 import { Container, Section } from '@/components/ui/Container';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Surface } from '@/components/ui/Surface';
-import { type ServiceCategory } from '@/data/servicesData';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePublicServices } from '@/hooks/usePublicCms';
 import { cn } from '@/lib/cn';
 
-const categories: Array<'All' | ServiceCategory> = [
-  'All',
-  'Core Engineering & Design',
-  'Infrastructure & Security',
-  'Growth & Automation',
-];
-
 export function ServicesPage() {
-  const [activeCategory, setActiveCategory] = useState<'All' | ServiceCategory>('All');
+  const [activeCategory, setActiveCategory] = useState<string>('All');
   const { data: servicesList = [], isLoading, isUsingFallback, refetch } = usePublicServices();
+
+  const categories = ['All', ...Array.from(new Set(servicesList.map((s) => s.category)))];
 
   usePageMeta({
     title: 'Services',

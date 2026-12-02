@@ -5,16 +5,13 @@ import { ArrowRight, ChevronDown, Menu, X } from 'lucide-react';
 import { HidigLogo } from '@/components/brand/HidigLogo';
 import { Container } from '@/components/ui/Container';
 import { LinkButton } from '@/components/ui/Button';
-import { primaryNavLinks, serviceMenuDomains } from '@/config/navigation';
+import { primaryNavLinks } from '@/config/navigation';
+import { usePublicServices } from '@/hooks/usePublicCms';
 import { cn } from '@/lib/cn';
 
-const domainCategories = [
-  'Core Engineering & Design',
-  'Infrastructure & Security',
-  'Growth & Automation',
-] as const;
-
 export function Navbar() {
+  const { data: liveServices = [] } = usePublicServices();
+  const domainCategories = Array.from(new Set(liveServices.map((s) => s.category)));
   const [megaMenuOpen, setMegaMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
@@ -220,38 +217,51 @@ export function Navbar() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-8">
-                {domainCategories.map((category) => (
-                  <div key={category} className="space-y-3">
-                    <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-silver border-b border-border-hairline pb-2">
-                      {category}
-                    </h3>
-                    <ul className="space-y-1">
-                      {serviceMenuDomains
-                        .filter((service) => service.category === category)
-                        .map((service) => (
-                          <li key={service.slug}>
-                            <Link
-                              to={`/services/${service.slug}`}
-                              className="group flex items-start gap-3 rounded-[4px] px-2.5 py-2 transition-colors hover:bg-surface-elevated"
-                            >
-                              <span className="mt-0.5 font-mono text-[11px] text-silver/70 group-hover:text-silver-light">
-                                {service.index}
-                              </span>
-                              <div>
-                                <div className="text-sm font-medium text-text-primary group-hover:text-silver-light">
-                                  {service.title}
+              <div
+                className={cn(
+                  'grid gap-8',
+                  domainCategories.length <= 1
+                    ? 'grid-cols-1'
+                    : domainCategories.length === 2
+                      ? 'grid-cols-2'
+                      : 'grid-cols-3',
+                )}
+              >
+                {domainCategories.length === 0 ? (
+                  <p className="text-sm text-text-muted">No published services available.</p>
+                ) : (
+                  domainCategories.map((category) => (
+                    <div key={category} className="space-y-3">
+                      <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-silver border-b border-border-hairline pb-2">
+                        {category}
+                      </h3>
+                      <ul className="space-y-1">
+                        {liveServices
+                          .filter((service) => service.category === category)
+                          .map((service) => (
+                            <li key={service.slug}>
+                              <Link
+                                to={`/services/${service.slug}`}
+                                className="group flex items-start gap-3 rounded-[4px] px-2.5 py-2 transition-colors hover:bg-surface-elevated"
+                              >
+                                <span className="mt-0.5 font-mono text-[11px] text-silver/70 group-hover:text-silver-light">
+                                  {service.index}
+                                </span>
+                                <div>
+                                  <div className="text-sm font-medium text-text-primary group-hover:text-silver-light">
+                                    {service.title}
+                                  </div>
+                                  <div className="mt-0.5 text-xs text-text-muted line-clamp-1">
+                                    {service.shortDescription}
+                                  </div>
                                 </div>
-                                <div className="mt-0.5 text-xs text-text-muted line-clamp-1">
-                                  {service.summary}
-                                </div>
-                              </div>
-                            </Link>
-                          </li>
-                        ))}
-                    </ul>
-                  </div>
-                ))}
+                              </Link>
+                            </li>
+                          ))}
+                      </ul>
+                    </div>
+                  ))
+                )}
               </div>
             </Container>
           </motion.div>
@@ -298,7 +308,7 @@ export function Navbar() {
                         >
                           All Services &amp; Creative Studio
                         </Link>
-                        {serviceMenuDomains.map((service) => (
+                        {liveServices.map((service) => (
                           <Link
                             key={service.slug}
                             to={`/services/${service.slug}`}

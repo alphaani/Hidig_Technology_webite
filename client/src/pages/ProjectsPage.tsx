@@ -8,16 +8,17 @@ import { Container, Section } from '@/components/ui/Container';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Surface } from '@/components/ui/Surface';
 import { ProjectMockup } from '@/components/visuals/ProjectMockup';
-import { projectCategories, type ProjectCategory } from '@/data/projectsData';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePublicProjects } from '@/hooks/usePublicCms';
 import { cn } from '@/lib/cn';
 import { resolveMediaUrl } from '@/lib/media';
 
 export function ProjectsPage() {
-  const [category, setCategory] = useState<'All' | ProjectCategory>('All');
+  const [category, setCategory] = useState<string>('All');
   const [query, setQuery] = useState('');
   const { data: projectsList = [], isLoading, isUsingFallback, refetch } = usePublicProjects();
+
+  const categories = ['All', ...Array.from(new Set(projectsList.map((p) => p.category)))];
 
   usePageMeta({
     title: 'Portfolio',
@@ -63,7 +64,7 @@ export function ProjectsPage() {
 
           <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap gap-2">
-              {projectCategories.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"

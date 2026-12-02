@@ -3,11 +3,12 @@ import { ArrowUpRight, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { HidigLogo } from '@/components/brand/HidigLogo';
 import { Container } from '@/components/ui/Container';
 import { footerNavigation } from '@/config/navigation';
-import { DEFAULT_SITE_CONFIG, usePublicSettings } from '@/hooks/usePublicCms';
+import { DEFAULT_SITE_CONFIG, usePublicServices, usePublicSettings } from '@/hooks/usePublicCms';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
   const { data: siteConfig } = usePublicSettings();
+  const { data: liveServices = [] } = usePublicServices();
 
   const email = siteConfig?.email ?? DEFAULT_SITE_CONFIG.email;
   const location = siteConfig?.location ?? DEFAULT_SITE_CONFIG.location;
@@ -93,13 +94,13 @@ export function Footer() {
                 Services
               </h3>
               <ul className="mt-4 space-y-2.5">
-                {footerNavigation.services.map((link) => (
-                  <li key={link.href}>
+                {liveServices.slice(0, 6).map((service) => (
+                  <li key={service.slug}>
                     <Link
-                      to={link.href}
+                      to={`/services/${service.slug}`}
                       className="text-sm text-text-muted transition-colors hover:text-text-primary"
                     >
-                      {link.label}
+                      {service.title}
                     </Link>
                   </li>
                 ))}

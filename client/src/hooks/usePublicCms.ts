@@ -211,12 +211,12 @@ export function usePublicServices() {
     retry: 1,
   });
 
-  const resolved = query.data && query.data.items.length > 0 ? query.data.items : servicesData;
+  const resolved = !query.isError && query.data ? query.data.items : servicesData;
 
   return {
     ...query,
     data: resolved,
-    isUsingFallback: query.isError || !query.data || query.data.items.length === 0,
+    isUsingFallback: query.isError || !query.data,
   };
 }
 
@@ -260,12 +260,12 @@ export function usePublicProjects() {
     retry: 1,
   });
 
-  const resolved = query.data && query.data.items.length > 0 ? query.data.items : projectsData;
+  const resolved = !query.isError && query.data ? query.data.items : projectsData;
 
   return {
     ...query,
     data: resolved,
-    isUsingFallback: query.isError || !query.data || query.data.items.length === 0,
+    isUsingFallback: query.isError || !query.data,
   };
 }
 
@@ -307,12 +307,12 @@ export function usePublicInsights() {
     retry: 1,
   });
 
-  const resolved = query.data && query.data.items.length > 0 ? query.data.items : insightsData;
+  const resolved = !query.isError && query.data ? query.data.items : insightsData;
 
   return {
     ...query,
     data: resolved,
-    isUsingFallback: query.isError || !query.data || query.data.items.length === 0,
+    isUsingFallback: query.isError || !query.data,
   };
 }
 
@@ -342,12 +342,12 @@ export function usePublicIndustries() {
     retry: 1,
   });
 
-  const resolved = query.data && query.data.items.length > 0 ? query.data.items : industriesData;
+  const resolved = !query.isError && query.data ? query.data.items : industriesData;
 
   return {
     ...query,
     data: resolved,
-    isUsingFallback: query.isError || !query.data || query.data.items.length === 0,
+    isUsingFallback: query.isError || !query.data,
   };
 }
 
