@@ -3,6 +3,7 @@ import { CreativeSolutionsSection } from '@/components/sections/CreativeSolution
 import { ExperienceSection } from '@/components/sections/ExperienceSection';
 import { FeaturedPortfolioSection } from '@/components/sections/FeaturedPortfolioSection';
 import { HeroSection } from '@/components/sections/HeroSection';
+import { HomeBlogSection } from '@/components/sections/HomeBlogSection';
 import { HomeContactSection } from '@/components/sections/HomeContactSection';
 import { IntroductionSection } from '@/components/sections/IntroductionSection';
 import { ServicesOverviewSection } from '@/components/sections/ServicesOverviewSection';
@@ -26,6 +27,7 @@ export function HomePage() {
       <ExperienceSection />
       <FeaturedPortfolioSection />
       <WhyHidigSection />
+      <HomeBlogSection />
       <HomeContactSection />
     </PageTransition>
   );

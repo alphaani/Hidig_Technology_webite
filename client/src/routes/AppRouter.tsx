@@ -22,6 +22,12 @@ const ProjectsPage = lazy(() =>
 const ProjectDetailPage = lazy(() =>
   import('@/pages/ProjectDetailPage').then((m) => ({ default: m.ProjectDetailPage })),
 );
+const InsightsPage = lazy(() =>
+  import('@/pages/InsightsPage').then((m) => ({ default: m.InsightsPage })),
+);
+const InsightDetailPage = lazy(() =>
+  import('@/pages/InsightDetailPage').then((m) => ({ default: m.InsightDetailPage })),
+);
 const ContactPage = lazy(() =>
   import('@/pages/ContactPage').then((m) => ({ default: m.ContactPage })),
 );
@@ -112,6 +118,10 @@ export function AppRouter() {
             {/* Alias routes preserved for compatibility */}
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+            <Route path="/blog" element={<InsightsPage />} />
+            <Route path="/blog/:slug" element={<InsightDetailPage />} />
+            <Route path="/insights" element={<InsightsPage />} />
+            <Route path="/insights/:slug" element={<InsightDetailPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/faq" element={<FaqPage />} />
             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />

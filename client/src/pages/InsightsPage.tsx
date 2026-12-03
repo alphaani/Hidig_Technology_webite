@@ -7,25 +7,27 @@ import { CmsStatusBar } from '@/components/ui/CmsStatusBar';
 import { Container, Section } from '@/components/ui/Container';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Surface } from '@/components/ui/Surface';
-import {
-  insightCategories,
-  type InsightCategory,
-} from '@/data/insightsData';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePublicInsights } from '@/hooks/usePublicCms';
 import { cn } from '@/lib/cn';
+import { resolveMediaUrl } from '@/lib/media';
 
 export function InsightsPage() {
-  const [selectedCategory, setSelectedCategory] = useState<'All' | InsightCategory>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [query, setQuery] = useState('');
   const { data: articlesList = [], isLoading, isUsingFallback, refetch } = usePublicInsights();
 
   usePageMeta({
-    title: 'Insights & Blog',
+    title: 'Blog & Insights',
     description:
-      'Technical articles and perspectives from Dayah Technologies on software engineering, digital transformation, cybersecurity, UI/UX, and automation.',
-    path: '/insights',
+      'Articles, guides, and technology updates from HIDIG Technologies on software development, websites, cybersecurity, and digital growth.',
+    path: '/blog',
   });
+
+  const categories = useMemo(
+    () => ['All', ...Array.from(new Set(articlesList.map((a) => a.category)))],
+    [articlesList],
+  );
 
   const featuredArticle = articlesList.find((item) => item.featured) ?? articlesList[0];
 
@@ -48,23 +50,37 @@ export function InsightsPage() {
       <Section tone="primary" spacing="lg" gridOverlay hairlineBottom>
         <Container size="wide">
           <Reveal>
-            <Eyebrow index="INSIGHTS" label="Engineering & Technology Perspectives" />
+            <Eyebrow index="BLOG" label="Articles, Guides & Updates" />
             <h1 className="mt-5 type-display-lg text-text-primary max-w-3xl">
-              Architectural Notes, Guides &amp; Industry Thinking.
+              Technology Guides, Updates &amp; Practical Advice.
             </h1>
             <p className="mt-4 max-w-2xl text-base text-text-muted">
-              Practical perspectives on building reliable software systems, securing modern
-              platforms, and structuring digital operations. Sample articles below are structured
-              for management in the Admin Dashboard.
+              Helpful articles from the HIDIG Technologies team on building reliable software,
+              modern websites, security practices, and digital tools for growing organizations.
             </p>
           </Reveal>
 
-          {/* Featured Editorial Spotlight */}
           {featuredArticle && (
             <Reveal delay={0.05}>
               <Surface elevation="elevated" reticles padding="lg" className="mt-10">
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-                  <div className="lg:col-span-8">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+                  {resolveMediaUrl(featuredArticle.coverImageUrl) && (
+                    <div className="lg:col-span-5 aspect-[16/10] overflow-hidden rounded-[4px] border border-border-hairline bg-bg-primary">
+                      <img
+                        src={resolveMediaUrl(featuredArticle.coverImageUrl) || ''}
+                        alt={featuredArticle.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+
+                  <div
+                    className={
+                      resolveMediaUrl(featuredArticle.coverImageUrl)
+                        ? 'lg:col-span-7'
+                        : 'lg:col-span-8'
+                    }
+                  >
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="rounded-[2px] border border-silver/40 bg-bg-primary/60 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-silver-light">
                         Featured Article
@@ -84,12 +100,18 @@ export function InsightsPage() {
                     </p>
                   </div>
 
-                  <div className="lg:col-span-4 flex flex-col items-start lg:items-end justify-between gap-4">
+                  <div
+                    className={
+                      resolveMediaUrl(featuredArticle.coverImageUrl)
+                        ? 'lg:col-span-12 flex flex-wrap items-center justify-between gap-4 border-t border-border-hairline pt-4'
+                        : 'lg:col-span-4 flex flex-col items-start lg:items-end justify-between gap-4'
+                    }
+                  >
                     <span className="font-mono text-[11px] text-text-muted">
                       {featuredArticle.publishedLabel}
                     </span>
                     <Link
-                      to={`/insights/${featuredArticle.slug}`}
+                      to={`/blog/${featuredArticle.slug}`}
                       className="inline-flex items-center gap-2 rounded-[4px] border border-silver-light bg-text-primary px-5 py-2.5 text-sm font-medium text-bg-primary transition-colors hover:bg-silver-light"
                     >
                       <span>Read Article</span>
@@ -112,10 +134,9 @@ export function InsightsPage() {
             className="mb-6"
           />
 
-          {/* Search & Category Filter */}
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap gap-2">
-              {insightCategories.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
@@ -141,8 +162,8 @@ export function InsightsPage() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search insights..."
-                aria-label="Search insights"
+                placeholder="Search articles..."
+                aria-label="Search blog articles"
                 className="h-10 w-full rounded-[4px] border border-border-hairline bg-bg-primary pl-9 pr-3 text-sm text-text-primary placeholder:text-text-muted focus:border-silver-light focus:outline-none"
               />
             </div>
@@ -150,50 +171,75 @@ export function InsightsPage() {
 
           {filteredArticles.length === 0 ? (
             <Surface elevation="base" padding="lg" className="mt-10 text-center">
-              <p className="text-base text-text-primary">No matching articles found.</p>
+              <p className="text-base text-text-primary">No published articles yet.</p>
               <p className="mt-1 text-sm text-text-muted">
-                Clear your search filter or choose another topic.
+                Articles published by the HIDIG team in the Admin Portal appear here immediately.
               </p>
             </Surface>
           ) : (
             <div className="mt-10 divide-y divide-border-hairline border-y border-border-hairline">
-              {filteredArticles.map((article) => (
-                <article
-                  key={article.slug}
-                  className="group grid grid-cols-1 gap-4 py-8 lg:grid-cols-12 lg:items-center"
-                >
-                  <div className="lg:col-span-3 space-y-1">
-                    <span className="font-mono text-xs uppercase tracking-[0.12em] text-silver">
-                      {article.category}
-                    </span>
-                    <div className="flex items-center gap-2 text-xs text-text-muted">
-                      <Clock className="h-3.5 w-3.5" />
-                      <span>{article.readingTime}</span>
+              {filteredArticles.map((article) => {
+                const coverSrc = resolveMediaUrl(article.coverImageUrl);
+                return (
+                  <article
+                    key={article.slug}
+                    className="group grid grid-cols-1 gap-6 py-8 lg:grid-cols-12 lg:items-center"
+                  >
+                    {coverSrc ? (
+                      <div className="lg:col-span-3 aspect-[16/10] overflow-hidden rounded-[4px] border border-border-hairline bg-bg-primary">
+                        <img
+                          src={coverSrc}
+                          alt={article.title}
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                          loading="lazy"
+                        />
+                      </div>
+                    ) : (
+                      <div className="lg:col-span-3 space-y-1">
+                        <span className="font-mono text-xs uppercase tracking-[0.12em] text-silver">
+                          {article.category}
+                        </span>
+                        <div className="flex items-center gap-2 text-xs text-text-muted">
+                          <Clock className="h-3.5 w-3.5" />
+                          <span>{article.readingTime}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="lg:col-span-7">
+                      {coverSrc && (
+                        <div className="mb-2 flex items-center gap-3 text-xs text-silver">
+                          <span className="font-mono uppercase tracking-[0.12em]">
+                            {article.category}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-text-muted">
+                            <Clock className="h-3.5 w-3.5" />
+                            <span>{article.readingTime}</span>
+                          </span>
+                        </div>
+                      )}
+                      <Link to={`/blog/${article.slug}`}>
+                        <h3 className="text-xl font-medium text-text-primary group-hover:text-silver-light transition-colors">
+                          {article.title}
+                        </h3>
+                      </Link>
+                      <p className="mt-2 text-sm leading-relaxed text-text-muted">
+                        {article.excerpt}
+                      </p>
                     </div>
-                  </div>
 
-                  <div className="lg:col-span-7">
-                    <Link to={`/insights/${article.slug}`}>
-                      <h3 className="text-xl font-medium text-text-primary group-hover:text-silver-light transition-colors">
-                        {article.title}
-                      </h3>
-                    </Link>
-                    <p className="mt-2 text-sm leading-relaxed text-text-muted">
-                      {article.excerpt}
-                    </p>
-                  </div>
-
-                  <div className="lg:col-span-2 flex lg:justify-end">
-                    <Link
-                      to={`/insights/${article.slug}`}
-                      className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.12em] text-silver-light hover:text-text-primary"
-                    >
-                      <span>Read</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </article>
-              ))}
+                    <div className="lg:col-span-2 flex lg:justify-end">
+                      <Link
+                        to={`/blog/${article.slug}`}
+                        className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.12em] text-silver-light hover:text-text-primary"
+                      >
+                        <span>Read Article</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
         </Container>
@@ -203,4 +249,3 @@ export function InsightsPage() {
     </PageTransition>
   );
 }
-

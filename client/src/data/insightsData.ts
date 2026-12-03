@@ -15,6 +15,7 @@ export interface InsightArticle {
   readingTime: string;
   publishedLabel: string;
   authorRole: string;
+  coverImageUrl?: string;
   featured: boolean;
   isSampleContent: boolean;
   excerpt: string;
@@ -42,7 +43,7 @@ export const insightsData: InsightArticle[] = [
     title: 'Designing Scalable Business Systems Beyond Fragmented Spreadsheets',
     category: 'Software Development',
     readingTime: '5 min read',
-    publishedLabel: 'Sample Editorial // Manageable via Admin',
+    publishedLabel: 'Studio Editorial',
     authorRole: 'HIDIG Engineering Architecture Team',
     featured: true,
     isSampleContent: true,
@@ -70,7 +71,7 @@ export const insightsData: InsightArticle[] = [
     title: 'Security by Architecture: Essential Protections for Corporate Web Platforms',
     category: 'Cybersecurity',
     readingTime: '4 min read',
-    publishedLabel: 'Sample Editorial // Manageable via Admin',
+    publishedLabel: 'Studio Editorial',
     authorRole: 'HIDIG Security & Infrastructure Practice',
     featured: false,
     isSampleContent: true,
@@ -96,7 +97,7 @@ export const insightsData: InsightArticle[] = [
     title: 'Practical Business Automation: Connecting Workflows Before Adding AI',
     category: 'Business Automation',
     readingTime: '4 min read',
-    publishedLabel: 'Sample Editorial // Manageable via Admin',
+    publishedLabel: 'Studio Editorial',
     authorRole: 'HIDIG Product & Automation Team',
     featured: false,
     isSampleContent: true,
@@ -122,7 +123,7 @@ export const insightsData: InsightArticle[] = [
     title: 'Why Architectural Design Systems Accelerate Software Delivery',
     category: 'UI/UX',
     readingTime: '4 min read',
-    publishedLabel: 'Sample Editorial // Manageable via Admin',
+    publishedLabel: 'Studio Editorial',
     authorRole: 'HIDIG UI/UX Design Studio',
     featured: false,
     isSampleContent: true,

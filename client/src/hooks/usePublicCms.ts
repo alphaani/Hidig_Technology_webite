@@ -277,12 +277,11 @@ function mapBlogRecord(r: AdminBlogRecord): InsightArticle {
     title: r.title,
     category: (r.category?.name as InsightCategory) || 'Technology',
     readingTime: `${r.readingMinutes} min read`,
-    publishedLabel: r.isSampleContent
-      ? 'Sample Editorial // Manageable via Admin'
-      : r.publishedAt
-        ? new Date(r.publishedAt).toLocaleDateString()
-        : 'Published',
-    authorRole: 'HIDIG Technologies Editorial',
+    publishedLabel: r.publishedAt
+      ? new Date(r.publishedAt).toLocaleDateString()
+      : 'Published',
+    authorRole: 'HIDIG Technologies Team',
+    coverImageUrl: r.coverImageUrl || undefined,
     featured: r.featured,
     isSampleContent: r.isSampleContent,
     excerpt: r.excerpt,

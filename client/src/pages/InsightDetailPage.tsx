@@ -9,6 +9,7 @@ import { Eyebrow } from '@/components/ui/Eyebrow';
 import { Surface } from '@/components/ui/Surface';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePublicInsights } from '@/hooks/usePublicCms';
+import { resolveMediaUrl } from '@/lib/media';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 export function InsightDetailPage() {
@@ -20,7 +21,7 @@ export function InsightDetailPage() {
   usePageMeta({
     title: article ? article.title : 'Article Not Found',
     description: article ? article.excerpt : 'Requested article could not be found.',
-    path: `/insights/${slug}`,
+    path: `/blog/${slug}`,
   });
 
   if (!article) {
@@ -45,11 +46,11 @@ export function InsightDetailPage() {
       <Section tone="primary" spacing="lg" gridOverlay hairlineBottom>
         <Container size="narrow">
           <Link
-            to="/insights"
+            to="/blog"
             className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-silver hover:text-text-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Insights</span>
+            <span>Back to Blog</span>
           </Link>
 
           <div className="mt-8">
@@ -75,6 +76,16 @@ export function InsightDetailPage() {
                 {copiedLink ? 'Link Copied' : 'Share Link'}
               </Button>
             </div>
+
+            {resolveMediaUrl(article.coverImageUrl) && (
+              <div className="mt-8 aspect-[16/9] overflow-hidden rounded-[4px] border border-border-hairline bg-bg-secondary">
+                <img
+                  src={resolveMediaUrl(article.coverImageUrl) || ''}
+                  alt={article.title}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
           </div>
         </Container>
       </Section>
@@ -108,7 +119,7 @@ export function InsightDetailPage() {
                 <h3 className="mt-2 text-lg font-medium text-text-primary">{item.title}</h3>
                 <p className="mt-2 text-sm text-text-muted">{item.excerpt}</p>
                 <Link
-                  to={`/insights/${item.slug}`}
+                  to={`/blog/${item.slug}`}
                   className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-silver-light hover:text-text-primary"
                 >
                   <span>Read Article</span>

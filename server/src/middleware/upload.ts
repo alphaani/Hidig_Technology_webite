@@ -1,13 +1,20 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import multer from 'multer';
 import { env } from '../config/env.js';
 import { Errors } from '../utils/AppError.js';
 
-const uploadRoot = path.resolve(process.cwd(), env.UPLOAD_DIR);
+const uploadRoot = process.env.VERCEL
+  ? path.join(os.tmpdir(), env.UPLOAD_DIR)
+  : path.resolve(process.cwd(), env.UPLOAD_DIR);
 
-if (!fs.existsSync(uploadRoot)) {
-  fs.mkdirSync(uploadRoot, { recursive: true });
+try {
+  if (!fs.existsSync(uploadRoot)) {
+    fs.mkdirSync(uploadRoot, { recursive: true });
+  }
+} catch {
+  // Serverless environments using Cloudflare R2 do not require writable local upload directories
 }
 
 const ALLOWED_MIME_TYPES = new Set([
