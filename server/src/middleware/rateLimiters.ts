@@ -1,10 +1,9 @@
 import * as rateLimitNamespace from 'express-rate-limit';
+import type { Options, RateLimitRequestHandler } from 'express-rate-limit';
+import { resolveCallableDefault } from '../utils/resolveCallableDefault.js';
 
-type RateLimitFn = typeof rateLimitNamespace.default;
-const rateLimit: RateLimitFn =
-  typeof (rateLimitNamespace as { default?: unknown }).default === 'function'
-    ? rateLimitNamespace.default
-    : (rateLimitNamespace as unknown as RateLimitFn);
+type RateLimitFactory = (passedOptions?: Partial<Options>) => RateLimitRequestHandler;
+const rateLimit = resolveCallableDefault<RateLimitFactory>(rateLimitNamespace);
 
 export const generalApiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

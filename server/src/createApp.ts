@@ -1,8 +1,9 @@
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express from 'express';
+import express, { type RequestHandler } from 'express';
 import * as helmetNamespace from 'helmet';
+import type { HelmetOptions } from 'helmet';
 import { env } from './config/env.js';
 import { csrfOriginGuard } from './middleware/csrfOriginGuard.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
@@ -11,12 +12,10 @@ import { requestLogger } from './middleware/requestLogger.js';
 import { uploadRoot } from './middleware/upload.js';
 import { v1Router } from './routes/v1.routes.js';
 import { Errors } from './utils/AppError.js';
+import { resolveCallableDefault } from './utils/resolveCallableDefault.js';
 
-type HelmetFn = typeof helmetNamespace.default;
-const helmet: HelmetFn =
-  typeof (helmetNamespace as { default?: unknown }).default === 'function'
-    ? helmetNamespace.default
-    : (helmetNamespace as unknown as HelmetFn);
+type HelmetMiddlewareFactory = (options?: Readonly<HelmetOptions>) => RequestHandler;
+const helmet = resolveCallableDefault<HelmetMiddlewareFactory>(helmetNamespace);
 
 export function createApp() {
   const app = express();
