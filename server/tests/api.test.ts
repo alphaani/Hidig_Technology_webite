@@ -161,6 +161,16 @@ test('queryParams helpers enforce safe pagination and sorting', () => {
 });
 
 test('Public PostgreSQL endpoints return valid HIDIG services and projects collections', async () => {
+  const rootUrl = baseUrl.replace(/\/api\/v1$/, '');
+  const rootRes = await fetch(`${rootUrl}/`);
+  const rootBody = (await rootRes.json()) as {
+    success: boolean;
+    data: { database: string };
+  };
+  assert.equal(rootRes.status, 200);
+  assert.equal(rootBody.success, true);
+  assert.equal(rootBody.data.database, 'connected');
+
   const healthRes = await fetch(`${baseUrl}/health`);
   const healthBody = (await healthRes.json()) as {
     success: boolean;

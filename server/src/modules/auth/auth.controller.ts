@@ -4,10 +4,12 @@ import { sendSuccess } from '../../utils/apiResponse.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { authService } from './auth.service.js';
 
+const isProduction = env.NODE_ENV === 'production';
+
 const cookieBaseOptions = {
   httpOnly: true,
-  sameSite: 'lax' as const,
-  secure: env.NODE_ENV === 'production',
+  sameSite: isProduction ? ('none' as const) : ('lax' as const),
+  secure: isProduction,
   path: '/',
 };
 

@@ -61,8 +61,10 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse({
   ...process.env,
   DATABASE_URL:
-    process.env.DATABASE_URL ??
-    'postgresql://postgres@localhost:5432/hidig_technologies?schema=public',
+    process.env.DATABASE_URL ||
+    (process.env.VERCEL
+      ? ''
+      : 'postgresql://postgres@localhost:5432/hidig_technologies?schema=public'),
   GMAIL_USER: process.env.GMAIL_USER || process.env.EMAIL_USER || '',
   GMAIL_APP_PASSWORD: process.env.GMAIL_APP_PASSWORD || process.env.EMAIL_PASS || '',
   CONTACT_RECEIVER_EMAIL:

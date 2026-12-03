@@ -6,6 +6,7 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
+    "postinstall": "node -e \"const fs=require('fs'),path=require('path'),cp=require('child_process');const bins=[path.resolve('node_modules/prisma/build/index.js'),path.resolve('../node_modules/prisma/build/index.js')];const bin=bins.find(b=>fs.existsSync(b));if(bin&&fs.existsSync('../prisma/schema.prisma'))cp.execFileSync(process.execPath,[bin,'generate','--schema=../prisma/schema.prisma'],{stdio:'inherit'});\"",
     "build": "prisma generate --schema=../prisma/schema.prisma && tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json"

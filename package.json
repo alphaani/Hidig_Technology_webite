@@ -19,7 +19,6 @@
     "typecheck:server": "npm --workspace=server run typecheck",
     "typecheck:all": "npm run typecheck && npm run typecheck:server",
     "test:server": "npx tsx --test server/tests/api.test.ts",
-    "postinstall": "prisma generate --schema=prisma/schema.prisma",
     "prisma:generate": "npx prisma generate --schema=prisma/schema.prisma",
     "prisma:migrate": "npx prisma migrate dev --schema=prisma/schema.prisma",
     "prisma:seed": "npx tsx prisma/seed.ts"

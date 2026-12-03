@@ -5,6 +5,7 @@ import express, { type RequestHandler } from 'express';
 import * as helmetNamespace from 'helmet';
 import type { HelmetOptions } from 'helmet';
 import { env } from './config/env.js';
+import { checkDatabaseStatus } from './config/prisma.js';
 import { csrfOriginGuard } from './middleware/csrfOriginGuard.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { generalApiLimiter } from './middleware/rateLimiters.js';
@@ -55,6 +56,21 @@ export function createApp() {
 
   // Static uploaded media assets
   app.use('/uploads', express.static(uploadRoot));
+
+  // Root API status endpoint (also reports live Neon/PostgreSQL connectivity)
+  app.get('/', async (_req, res) => {
+    const database = await checkDatabaseStatus();
+
+    res.status(200).json({
+      success: true,
+      data: {
+        service: 'hidig-technologies-api',
+        version: 'v1',
+        database,
+        health: '/api/v1/health',
+      },
+    });
+  });
 
   // Rate-limited & CSRF-guarded API v1 routes
   app.use('/api/v1', generalApiLimiter, csrfOriginGuard, v1Router);

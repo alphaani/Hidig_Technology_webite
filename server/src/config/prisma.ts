@@ -11,7 +11,16 @@ export const prisma =
     log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
   });
 
-if (env.NODE_ENV !== 'production') {
-  globalForPrisma.prisma = prisma;
+// Cache singleton across hot-reloads in dev and warm serverless invocations in production
+globalForPrisma.prisma = prisma;
+
+/** Probes live PostgreSQL/Neon connectivity for health and root status endpoints. */
+export async function checkDatabaseStatus(): Promise<'connected' | 'unreachable'> {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    return 'connected';
+  } catch {
+    return 'unreachable';
+  }
 }
 

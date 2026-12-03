@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { prisma } from '../config/prisma.js';
+import { checkDatabaseStatus } from '../config/prisma.js';
 import { authRouter } from '../modules/auth/auth.routes.js';
 import { blogRouter } from '../modules/blog/blog.routes.js';
 import { careersRouter } from '../modules/careers/careers.routes.js';
@@ -17,13 +17,7 @@ import { sendSuccess } from '../utils/apiResponse.js';
 export const v1Router = Router();
 
 v1Router.get('/health', async (_req, res) => {
-  let database: 'connected' | 'unreachable' = 'unreachable';
-  try {
-    await prisma.$queryRaw`SELECT 1`;
-    database = 'connected';
-  } catch {
-    database = 'unreachable';
-  }
+  const database = await checkDatabaseStatus();
 
   return sendSuccess(res, {
     service: 'hidig-technologies-api',
