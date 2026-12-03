@@ -2,7 +2,7 @@ import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
-import helmet from 'helmet';
+import * as helmetNamespace from 'helmet';
 import { env } from './config/env.js';
 import { csrfOriginGuard } from './middleware/csrfOriginGuard.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
@@ -11,6 +11,12 @@ import { requestLogger } from './middleware/requestLogger.js';
 import { uploadRoot } from './middleware/upload.js';
 import { v1Router } from './routes/v1.routes.js';
 import { Errors } from './utils/AppError.js';
+
+type HelmetFn = typeof helmetNamespace.default;
+const helmet: HelmetFn =
+  typeof (helmetNamespace as { default?: unknown }).default === 'function'
+    ? helmetNamespace.default
+    : (helmetNamespace as unknown as HelmetFn);
 
 export function createApp() {
   const app = express();
@@ -59,4 +65,3 @@ export function createApp() {
 
   return app;
 }
-

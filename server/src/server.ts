@@ -1,5 +1,5 @@
 import type { Express } from 'express';
-import { createApp } from './app.js';
+import { createApp } from './createApp.js';
 import { env } from './config/env.js';
 import { prisma } from './config/prisma.js';
 

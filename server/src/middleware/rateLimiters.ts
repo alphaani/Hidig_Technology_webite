@@ -1,4 +1,10 @@
-import rateLimit from 'express-rate-limit';
+import * as rateLimitNamespace from 'express-rate-limit';
+
+type RateLimitFn = typeof rateLimitNamespace.default;
+const rateLimit: RateLimitFn =
+  typeof (rateLimitNamespace as { default?: unknown }).default === 'function'
+    ? rateLimitNamespace.default
+    : (rateLimitNamespace as unknown as RateLimitFn);
 
 export const generalApiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
