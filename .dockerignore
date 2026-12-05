@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+dist
+client/dist
+server/dist
+uploads
+server/uploads
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
