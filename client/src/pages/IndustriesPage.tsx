@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Building2, CheckCircle2 } from 'lucide-react';
 import { PageTransition, Reveal } from '@/components/motion/MotionPrimitives';
 import { CtaSection } from '@/components/sections/CtaSection';
 import { Container, Section } from '@/components/ui/Container';
@@ -18,7 +18,7 @@ export function IndustriesPage() {
   usePageMeta({
     title: 'Industries We Serve',
     description:
-      'Discover how Dayah Technologies delivers tailored digital systems across Education, Healthcare, Retail, Finance, Logistics, Real Estate, Hospitality, Government/NGOs, Startups, and Professional Services.',
+      'Discover how HIDIG Technologies partners with organizations and delivers tailored digital systems across key industries and sectors.',
     path: '/industries',
   });
 
@@ -56,7 +56,7 @@ export function IndustriesPage() {
                   : 'border-border-hairline bg-bg-secondary text-text-muted hover:border-border-strong',
               )}
             >
-              All 10 Sectors
+              All Sectors ({industriesList.length})
             </button>
             {industriesList.map((industry) => (
               <button
@@ -76,7 +76,23 @@ export function IndustriesPage() {
           </div>
 
           <div className="mt-10 space-y-6">
-            {visibleIndustries.map((industry) => (
+            {visibleIndustries.length === 0 ? (
+              <Surface elevation="base" reticles padding="lg">
+                <div className="flex items-start gap-3.5">
+                  <Building2 className="mt-0.5 h-5 w-5 shrink-0 text-silver" aria-hidden="true" />
+                  <div>
+                    <h2 className="text-base font-medium text-text-primary">
+                      No Partner Industries Listed Yet
+                    </h2>
+                    <p className="mt-2 text-sm leading-relaxed text-text-muted">
+                      Published partner industries and sectors from the Admin Portal will appear
+                      here automatically.
+                    </p>
+                  </div>
+                </div>
+              </Surface>
+            ) : (
+              visibleIndustries.map((industry) => (
               <Surface key={industry.id} elevation="base" reticles padding="lg">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
                   <div className="lg:col-span-5">
@@ -90,22 +106,24 @@ export function IndustriesPage() {
                   </div>
 
                   <div className="lg:col-span-7 lg:border-l lg:border-border-hairline lg:pl-8 flex flex-col justify-between gap-6">
-                    <div>
-                      <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-silver">
-                        Operational Challenges Addressed
-                      </h3>
-                      <ul className="mt-3 space-y-2">
-                        {industry.challengesSolved.map((item) => (
-                          <li
-                            key={item}
-                            className="flex items-start gap-2.5 text-sm text-silver-light"
-                          >
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-silver" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    {industry.challengesSolved.length > 0 && (
+                      <div>
+                        <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-silver">
+                          Operational Challenges Addressed
+                        </h3>
+                        <ul className="mt-3 space-y-2">
+                          {industry.challengesSolved.map((item) => (
+                            <li
+                              key={item}
+                              className="flex items-start gap-2.5 text-sm text-silver-light"
+                            >
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-silver" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
                     <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border-hairline pt-4">
                       <div className="flex flex-wrap gap-2">
@@ -140,7 +158,8 @@ export function IndustriesPage() {
                   </div>
                 </div>
               </Surface>
-            ))}
+              ))
+            )}
           </div>
         </Container>
       </Section>

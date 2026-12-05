@@ -77,103 +77,106 @@ export function Navbar() {
     }, 140);
   };
 
+  const desktopNavLinks = primaryNavLinks.filter((item) => item.href !== '/contact');
+
   return (
-    <header
-      ref={headerRef}
-      className={cn(
-        'sticky top-0 z-50 w-full border-b transition-colors duration-200',
-        scrolled
-          ? 'border-border-hairline bg-bg-primary/95 backdrop-blur-md'
-          : 'border-border-hairline/70 bg-bg-primary/92 backdrop-blur-sm',
-      )}
-    >
-      <Container size="wide">
-        <div className="flex h-[4.75rem] items-center justify-between gap-6">
-          <Link
-            to="/"
-            aria-label="HIDIG Technologies Home"
-            className="shrink-0 rounded-[4px] focus-visible:outline-2 focus-visible:outline-silver-light"
-          >
-            <HidigLogo variant="horizontal" size="sm" />
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-1">
-            {primaryNavLinks.map((item) =>
-              item.hasMegaMenu ? (
-                <div
-                  key={item.href}
-                  className="relative"
-                  onMouseEnter={openMegaMenu}
-                  onMouseLeave={scheduleCloseMegaMenu}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={megaMenuOpen}
-                    aria-controls="services-mega-menu"
-                    onClick={() => setMegaMenuOpen((prev) => !prev)}
-                    className={cn(
-                      'inline-flex items-center gap-1.5 rounded-[4px] px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer',
-                      megaMenuOpen || location.pathname.startsWith('/services')
-                        ? 'text-text-primary bg-surface/60'
-                        : 'text-text-muted hover:text-text-primary',
-                    )}
-                  >
-                    <span>{item.label}</span>
-                    <ChevronDown
-                      className={cn(
-                        'h-3.5 w-3.5 text-silver transition-transform duration-200',
-                        megaMenuOpen && 'rotate-180',
-                      )}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </div>
-              ) : (
-                <NavLink
-                  key={item.href}
-                  to={item.href}
-                  end={item.href === '/'}
-                  className={({ isActive }) =>
-                    cn(
-                      'rounded-[4px] px-3.5 py-2 text-sm font-medium transition-colors',
-                      isActive
-                        ? 'text-text-primary bg-surface/50'
-                        : 'text-text-muted hover:text-text-primary',
-                    )
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ),
-            )}
-          </nav>
-
-          {/* Desktop Contact CTA */}
-          <div className="hidden lg:flex items-center">
-            <LinkButton
-              to="/contact"
-              variant="primary"
-              size="sm"
-              rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+    <>
+      <header
+        ref={headerRef}
+        className={cn(
+          'sticky top-0 z-50 w-full border-b transition-colors duration-200',
+          scrolled
+            ? 'border-border-hairline bg-bg-primary/95 backdrop-blur-md'
+            : 'border-border-hairline/70 bg-bg-primary/92 backdrop-blur-sm',
+        )}
+      >
+        <Container size="wide">
+          <div className="flex h-[4.75rem] items-center justify-between gap-4 xl:gap-6">
+            <Link
+              to="/"
+              aria-label="HIDIG Technologies Home"
+              className="shrink-0 rounded-[4px] focus-visible:outline-2 focus-visible:outline-silver-light"
             >
-              Contact Us
-            </LinkButton>
-          </div>
+              <HidigLogo variant="horizontal" size="sm" />
+            </Link>
 
-          {/* Mobile Menu Trigger */}
-          <button
-            type="button"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-navigation-drawer"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-[4px] border border-border-hairline bg-surface/50 text-text-primary hover:border-border-strong cursor-pointer"
-          >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-      </Container>
+            {/* Desktop Navigation */}
+            <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1">
+              {desktopNavLinks.map((item) =>
+                item.hasMegaMenu ? (
+                  <div
+                    key={item.href}
+                    className="relative"
+                    onMouseEnter={openMegaMenu}
+                    onMouseLeave={scheduleCloseMegaMenu}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={megaMenuOpen}
+                      aria-controls="services-mega-menu"
+                      onClick={() => setMegaMenuOpen((prev) => !prev)}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] px-2.5 xl:px-3.5 py-2 text-[13px] xl:text-sm font-medium transition-colors cursor-pointer',
+                        megaMenuOpen || location.pathname.startsWith('/services')
+                          ? 'text-text-primary bg-surface/60'
+                          : 'text-text-muted hover:text-text-primary',
+                      )}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        className={cn(
+                          'h-3.5 w-3.5 text-silver transition-transform duration-200',
+                          megaMenuOpen && 'rotate-180',
+                        )}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                ) : (
+                  <NavLink
+                    key={item.href}
+                    to={item.href}
+                    end={item.href === '/'}
+                    className={({ isActive }) =>
+                      cn(
+                        'whitespace-nowrap rounded-[4px] px-2.5 xl:px-3.5 py-2 text-[13px] xl:text-sm font-medium transition-colors',
+                        isActive
+                          ? 'text-text-primary bg-surface/50'
+                          : 'text-text-muted hover:text-text-primary',
+                      )
+                    }
+                  >
+                    {item.label}
+                  </NavLink>
+                ),
+              )}
+            </nav>
+
+            {/* Desktop Contact CTA */}
+            <div className="hidden lg:flex shrink-0 items-center">
+              <LinkButton
+                to="/contact"
+                variant="primary"
+                size="sm"
+                rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+              >
+                Contact Us
+              </LinkButton>
+            </div>
+
+            {/* Mobile Menu Trigger */}
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="inline-flex lg:hidden h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-border-hairline bg-surface/60 text-text-primary hover:border-border-strong cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </Container>
 
       {/* Desktop Services Mega-Menu */}
       <AnimatePresence>
@@ -268,7 +271,9 @@ export function Navbar() {
         )}
       </AnimatePresence>
 
-      {/* Accessible Mobile Drawer */}
+      </header>
+
+      {/* Accessible Mobile Drawer rendered outside backdrop-blur header so fixed viewport sizing works cleanly */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -280,7 +285,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: 0.22 }}
-            className="lg:hidden fixed inset-x-0 top-[4.75rem] bottom-0 z-40 overflow-y-auto border-t border-border-hairline bg-bg-primary px-5 py-6"
+            className="lg:hidden fixed inset-x-0 top-[4.75rem] bottom-0 z-50 overflow-y-auto overscroll-contain border-t border-border-hairline bg-bg-primary px-5 pt-4 pb-12"
           >
             <nav aria-label="Mobile Primary Navigation" className="flex flex-col space-y-1">
               {primaryNavLinks.map((item) =>
@@ -290,7 +295,7 @@ export function Navbar() {
                       type="button"
                       aria-expanded={mobileServicesOpen}
                       onClick={() => setMobileServicesOpen((prev) => !prev)}
-                      className="flex w-full items-center justify-between py-3 text-base font-medium text-text-primary cursor-pointer"
+                      className="flex w-full items-center justify-between py-3.5 text-base font-medium text-text-primary cursor-pointer"
                     >
                       <span>{item.label}</span>
                       <ChevronDown
@@ -304,7 +309,8 @@ export function Navbar() {
                       <div className="mt-1 mb-2 space-y-1 pl-3 border-l border-border-hairline">
                         <Link
                           to="/services"
-                          className="block py-1.5 text-xs font-mono uppercase tracking-[0.12em] text-silver-light"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="block py-2 text-xs font-mono uppercase tracking-[0.12em] text-silver-light"
                         >
                           All Services &amp; Creative Studio
                         </Link>
@@ -312,7 +318,8 @@ export function Navbar() {
                           <Link
                             key={service.slug}
                             to={`/services/${service.slug}`}
-                            className="flex items-center gap-2.5 py-1.5 text-sm text-text-muted hover:text-text-primary"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center gap-2.5 py-2 text-sm text-text-muted hover:text-text-primary"
                           >
                             <span className="font-mono text-[11px] text-silver/70">
                               {service.index}
@@ -328,14 +335,16 @@ export function Navbar() {
                     key={item.href}
                     to={item.href}
                     end={item.href === '/'}
+                    onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
                       cn(
-                        'border-b border-border-hairline py-3.5 text-base font-medium',
-                        isActive ? 'text-text-primary' : 'text-text-muted',
+                        'flex items-center justify-between border-b border-border-hairline py-3.5 text-base font-medium transition-colors',
+                        isActive ? 'text-text-primary' : 'text-silver-light hover:text-text-primary',
                       )
                     }
                   >
-                    {item.label}
+                    <span>{item.label}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-silver/60" aria-hidden="true" />
                   </NavLink>
                 ),
               )}
@@ -347,6 +356,7 @@ export function Navbar() {
                 variant="primary"
                 size="lg"
                 fullWidth
+                onClick={() => setMobileMenuOpen(false)}
                 rightIcon={<ArrowRight className="h-4 w-4" />}
               >
                 Contact Our Team
@@ -355,6 +365,6 @@ export function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

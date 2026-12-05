@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, Plus, Trash2, X } from 'lucide-react';
+import { ExternalLink, Pencil, Plus, Trash2, X } from 'lucide-react';
 import {
   AdminErrorState,
   AdminFeedbackBanner,
@@ -28,6 +28,26 @@ const APP_STATUSES: ApplicationStatus[] = [
   'HIRED',
 ];
 
+const toSlug = (text: string) =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+const emptyJobDraft = {
+  id: undefined as string | undefined,
+  title: '',
+  slug: '',
+  department: '',
+  location: '',
+  employmentType: 'Full-Time',
+  summary: '',
+  responsibilitiesText: '',
+  requirementsText: '',
+  status: 'OPEN' as JobStatus,
+};
+
 export function AdminCareersPage() {
   const [tab, setTab] = useState<'jobs' | 'applications'>('jobs');
   const [page, setPage] = useState(1);
@@ -37,15 +57,7 @@ export function AdminCareersPage() {
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'error'; message: string } | null>(
     null,
   );
-  const [jobDraft, setJobDraft] = useState({
-    title: '',
-    slug: '',
-    department: '',
-    location: '',
-    employmentType: 'Full-Time',
-    summary: '',
-    status: 'OPEN' as JobStatus,
-  });
+  const [jobDraft, setJobDraft] = useState(emptyJobDraft);
   const queryClient = useQueryClient();
 
   const jobsQuery = useQuery({
@@ -60,26 +72,43 @@ export function AdminCareersPage() {
     enabled: tab === 'applications',
   });
 
-  const createJobMutation = useMutation({
-    mutationFn: () => adminApi.createJob(jobDraft),
+  const saveJobMutation = useMutation({
+    mutationFn: () => {
+      const payload = {
+        title: jobDraft.title,
+        slug: jobDraft.slug,
+        department: jobDraft.department,
+        location: jobDraft.location,
+        employmentType: jobDraft.employmentType,
+        summary: jobDraft.summary,
+        responsibilities: jobDraft.responsibilitiesText
+          .split('\n')
+          .map((x) => x.trim())
+          .filter(Boolean),
+        requirements: jobDraft.requirementsText
+          .split('\n')
+          .map((x) => x.trim())
+          .filter(Boolean),
+        status: jobDraft.status,
+      };
+      return jobDraft.id
+        ? adminApi.updateJob(jobDraft.id, payload)
+        : adminApi.createJob(payload);
+    },
     onSuccess: () => {
       setShowNewJob(false);
-      setJobDraft({
-        title: '',
-        slug: '',
-        department: '',
-        location: '',
-        employmentType: 'Full-Time',
-        summary: '',
-        status: 'OPEN',
+      setJobDraft(emptyJobDraft);
+      setFeedback({
+        tone: 'success',
+        message: jobDraft.id ? 'Job opening updated.' : 'Job opening published.',
       });
-      setFeedback({ tone: 'success', message: 'Job opening published.' });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'jobs'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'jobs'] });
     },
     onError: (err) =>
       setFeedback({
         tone: 'error',
-        message: err instanceof Error ? err.message : 'Unable to create job opening.',
+        message: err instanceof Error ? err.message : 'Unable to save job opening.',
       }),
   });
 
@@ -89,6 +118,7 @@ export function AdminCareersPage() {
     onSuccess: () => {
       setFeedback({ tone: 'success', message: 'Job status updated.' });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'jobs'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'jobs'] });
     },
   });
 
@@ -98,6 +128,7 @@ export function AdminCareersPage() {
       setDeleteJobId(null);
       setFeedback({ tone: 'success', message: 'Job opening deleted.' });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'jobs'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'jobs'] });
     },
   });
 
@@ -122,7 +153,10 @@ export function AdminCareersPage() {
               variant="primary"
               size="sm"
               leftIcon={<Plus className="h-4 w-4" />}
-              onClick={() => setShowNewJob(true)}
+              onClick={() => {
+                setJobDraft(emptyJobDraft);
+                setShowNewJob(true);
+              }}
             >
               New Job Opening
             </Button>
@@ -164,7 +198,9 @@ export function AdminCareersPage() {
           {showNewJob && (
             <Surface elevation="elevated" reticles padding="lg" className="mb-6 space-y-4">
               <div className="flex items-center justify-between border-b border-border-hairline pb-3">
-                <h2 className="text-lg font-medium text-text-primary">Create Job Opening</h2>
+                <h2 className="text-lg font-medium text-text-primary">
+                  {jobDraft.id ? 'Edit Job Opening' : 'Create Job Opening'}
+                </h2>
                 <button
                   type="button"
                   onClick={() => setShowNewJob(false)}
@@ -176,7 +212,7 @@ export function AdminCareersPage() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  createJobMutation.mutate();
+                  saveJobMutation.mutate();
                 }}
                 className="space-y-4"
               >
@@ -186,7 +222,17 @@ export function AdminCareersPage() {
                     <input
                       required
                       value={jobDraft.title}
-                      onChange={(e) => setJobDraft({ ...jobDraft, title: e.target.value })}
+                      onChange={(e) => {
+                        const nextTitle = e.target.value;
+                        setJobDraft((prev) => ({
+                          ...prev,
+                          title: nextTitle,
+                          slug:
+                            !prev.id && (!prev.slug || prev.slug === toSlug(prev.title))
+                              ? toSlug(nextTitle)
+                              : prev.slug,
+                        }));
+                      }}
                       className={adminInputClass}
                     />
                   </div>
@@ -257,6 +303,34 @@ export function AdminCareersPage() {
                     className={adminInputClass}
                   />
                 </div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs text-silver-light">
+                      Responsibilities (one per line)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={jobDraft.responsibilitiesText}
+                      onChange={(e) =>
+                        setJobDraft({ ...jobDraft, responsibilitiesText: e.target.value })
+                      }
+                      className={adminInputClass}
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-silver-light">
+                      Requirements (one per line)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={jobDraft.requirementsText}
+                      onChange={(e) =>
+                        setJobDraft({ ...jobDraft, requirementsText: e.target.value })
+                      }
+                      className={adminInputClass}
+                    />
+                  </div>
+                </div>
                 <div className="flex justify-end gap-3">
                   <Button variant="secondary" size="sm" onClick={() => setShowNewJob(false)}>
                     Cancel
@@ -265,9 +339,9 @@ export function AdminCareersPage() {
                     type="submit"
                     variant="primary"
                     size="sm"
-                    isLoading={createJobMutation.isPending}
+                    isLoading={saveJobMutation.isPending}
                   >
-                    Create Opening
+                    {jobDraft.id ? 'Save Opening' : 'Create Opening'}
                   </Button>
                 </div>
               </form>
@@ -325,11 +399,32 @@ export function AdminCareersPage() {
                           ))}
                         </select>
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-right space-x-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setJobDraft({
+                              id: job.id,
+                              title: job.title,
+                              slug: job.slug,
+                              department: job.department,
+                              location: job.location,
+                              employmentType: job.employmentType,
+                              summary: job.summary,
+                              responsibilitiesText: (job.responsibilities ?? []).join('\n'),
+                              requirementsText: (job.requirements ?? []).join('\n'),
+                              status: job.status,
+                            });
+                            setShowNewJob(true);
+                          }}
+                          className="inline-flex rounded-[4px] p-1.5 text-silver-light hover:bg-surface cursor-pointer"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => setDeleteJobId(job.id)}
-                          className="rounded-[4px] p-1.5 text-red-400 hover:bg-red-400/10 cursor-pointer"
+                          className="inline-flex rounded-[4px] p-1.5 text-red-400 hover:bg-red-400/10 cursor-pointer"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

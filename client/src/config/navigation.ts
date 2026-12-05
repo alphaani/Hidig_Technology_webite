@@ -16,9 +16,11 @@ export const primaryNavLinks: NavLinkItem[] = [
   { label: 'Home', href: '/' },
   { label: 'About Us', href: '/about' },
   { label: 'Services', href: '/services', hasMegaMenu: true },
-  { label: 'Our Experience', href: '/experience' },
+  { label: 'Industries', href: '/industries' },
+  { label: 'Experience', href: '/experience' },
   { label: 'Portfolio', href: '/portfolio' },
   { label: 'Blog', href: '/blog' },
+  { label: 'Careers', href: '/careers' },
   { label: 'Contact Us', href: '/contact' },
 ];
 
@@ -85,9 +87,11 @@ export const footerNavigation = {
   company: [
     { label: 'Home', href: '/' },
     { label: 'About Us', href: '/about' },
+    { label: 'Industries', href: '/industries' },
     { label: 'Our Experience', href: '/experience' },
     { label: 'Portfolio', href: '/portfolio' },
     { label: 'Blog & Insights', href: '/blog' },
+    { label: 'Careers', href: '/careers' },
     { label: 'Contact Us', href: '/contact' },
   ],
   services: [

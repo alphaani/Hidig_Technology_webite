@@ -16,6 +16,12 @@ const ServiceDetailPage = lazy(() =>
 const ExperiencePage = lazy(() =>
   import('@/pages/ExperiencePage').then((m) => ({ default: m.ExperiencePage })),
 );
+const IndustriesPage = lazy(() =>
+  import('@/pages/IndustriesPage').then((m) => ({ default: m.IndustriesPage })),
+);
+const CareersPage = lazy(() =>
+  import('@/pages/CareersPage').then((m) => ({ default: m.CareersPage })),
+);
 const ProjectsPage = lazy(() =>
   import('@/pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })),
 );
@@ -113,6 +119,8 @@ export function AppRouter() {
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/services/:slug" element={<ServiceDetailPage />} />
             <Route path="/experience" element={<ExperiencePage />} />
+            <Route path="/industries" element={<IndustriesPage />} />
+            <Route path="/careers" element={<CareersPage />} />
             <Route path="/portfolio" element={<ProjectsPage />} />
             <Route path="/portfolio/:slug" element={<ProjectDetailPage />} />
             {/* Alias routes preserved for compatibility */}

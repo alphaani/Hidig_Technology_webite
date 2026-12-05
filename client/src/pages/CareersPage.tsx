@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -52,16 +53,17 @@ const culturePillars = [
 ];
 
 export function CareersPage() {
-  const [submitted, setSubmitted] = useState<ApplicationFormValues | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [submitted, setSubmitted] = useState<(ApplicationFormValues & { jobTitle?: string | null }) | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const [manualJobId, setManualJobId] = useState<string | null | undefined>(undefined);
   const { data: openJobs = [], isLoading: jobsLoading, isError: jobsError, refetch: refetchJobs } =
     usePublicOpenJobs();
 
   usePageMeta({
     title: 'Careers',
     description:
-      'Explore engineering culture, open opportunities, and general applications at Dayah Technologies.',
+      'Explore engineering culture, open opportunities, and applications at HIDIG Technologies.',
     path: '/careers',
   });
 
@@ -78,7 +80,29 @@ export function CareersPage() {
     },
   });
 
-  const selectedJob = openJobs.find((j) => j.id === selectedJobId) ?? null;
+  const requestedJobParam = searchParams.get('job');
+  const queryMatchedJob = requestedJobParam
+    ? openJobs.find((j) => j.slug === requestedJobParam || j.id === requestedJobParam) ?? null
+    : null;
+  const selectedJob =
+    manualJobId === undefined
+      ? queryMatchedJob
+      : manualJobId
+        ? openJobs.find((j) => j.id === manualJobId) ?? null
+        : null;
+  const selectedJobId = selectedJob?.id ?? null;
+
+  const selectJob = (nextId: string | null) => {
+    setManualJobId(nextId);
+    if (!nextId && requestedJobParam) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('job');
+      setSearchParams(next, { replace: true });
+    }
+    if (nextId) {
+      document.getElementById('application-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   const onSubmit = async (values: ApplicationFormValues) => {
     setSubmitError(null);
@@ -96,8 +120,8 @@ export function CareersPage() {
           websiteTrap: values.websiteTrap,
         }),
       });
-      setSubmitted(values);
-      setSelectedJobId(null);
+      setSubmitted({ ...values, jobTitle: selectedJob?.title ?? null });
+      selectJob(null);
       reset();
     } catch (err) {
       setSubmitError(
@@ -197,11 +221,35 @@ export function CareersPage() {
                         <h3 className="mt-2 text-lg font-medium text-text-primary">{job.title}</h3>
                         <p className="mt-1 text-xs text-text-muted">{job.location}</p>
                         <p className="mt-2.5 text-sm text-text-muted">{job.summary}</p>
+                        {job.responsibilities && job.responsibilities.length > 0 && (
+                          <div className="mt-3">
+                            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-silver">
+                              Responsibilities
+                            </p>
+                            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-text-muted">
+                              {job.responsibilities.map((item) => (
+                                <li key={item}>{item}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                        {job.requirements && job.requirements.length > 0 && (
+                          <div className="mt-3">
+                            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-silver">
+                              Requirements
+                            </p>
+                            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-text-muted">
+                              {job.requirements.map((item) => (
+                                <li key={item}>{item}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                         <div className="mt-4 pt-3 border-t border-border-hairline">
                           <Button
                             variant={isSelected ? 'primary' : 'subtle'}
                             size="sm"
-                            onClick={() => setSelectedJobId(isSelected ? null : job.id)}
+                            onClick={() => selectJob(isSelected ? null : job.id)}
                           >
                             {isSelected ? 'Selected for Application' : 'Apply for this Role'}
                           </Button>
@@ -213,8 +261,8 @@ export function CareersPage() {
               )}
             </div>
 
-            {/* General Application Form */}
-            <div className="lg:col-span-7">
+            {/* Application Form */}
+            <div id="application-form" className="lg:col-span-7 scroll-mt-24">
               <Surface elevation="elevated" reticles padding="lg">
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border-hairline pb-4">
                   <div>
@@ -229,7 +277,7 @@ export function CareersPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => setSelectedJobId(null)}
+                      onClick={() => selectJob(null)}
                     >
                       Switch to General
                     </Button>
@@ -246,12 +294,14 @@ export function CareersPage() {
                     </h3>
                     <p className="text-sm leading-relaxed text-text-muted">
                       Thank you, <span className="text-text-primary">{submitted.fullName}</span>.
-                      Your general application for{' '}
-                      <span className="text-text-primary">{submitted.discipline}</span> has been
-                      saved for review by our team.
+                      Your {submitted.jobTitle ? 'application' : 'general application'} for{' '}
+                      <span className="text-text-primary">
+                        {submitted.jobTitle ?? submitted.discipline}
+                      </span>{' '}
+                      has been saved for review by our team.
                     </p>
                     <Button variant="secondary" size="sm" onClick={() => setSubmitted(null)}>
-                      Submit Another Note
+                      Submit Another Application
                     </Button>
                   </div>
                 ) : (
@@ -301,21 +351,16 @@ export function CareersPage() {
 
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="career-discipline" className="block text-xs font-medium text-silver-light">
-                          Primary Discipline *
+                        <label htmlFor="career-phone" className="block text-xs font-medium text-silver-light">
+                          Phone Number (Optional)
                         </label>
-                        <select
-                          id="career-discipline"
+                        <input
+                          id="career-phone"
+                          type="tel"
+                          placeholder="+254..."
                           className={inputClass}
-                          {...register('discipline')}
-                        >
-                          <option value="Software Engineering">Software Engineering</option>
-                          <option value="Frontend / React Development">Frontend / React Development</option>
-                          <option value="Mobile Development">Mobile Development</option>
-                          <option value="UI/UX & Product Design">UI/UX &amp; Product Design</option>
-                          <option value="Cloud, DevOps & Security">Cloud, DevOps &amp; Security</option>
-                          <option value="IT & Networking">IT &amp; Networking</option>
-                        </select>
+                          {...register('phone')}
+                        />
                       </div>
 
                       <div>
@@ -333,6 +378,24 @@ export function CareersPage() {
                           <p className="mt-1 text-xs text-red-400">{errors.portfolioUrl.message}</p>
                         )}
                       </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="career-discipline" className="block text-xs font-medium text-silver-light">
+                        Primary Discipline *
+                      </label>
+                      <select
+                        id="career-discipline"
+                        className={inputClass}
+                        {...register('discipline')}
+                      >
+                        <option value="Software Engineering">Software Engineering</option>
+                        <option value="Frontend / React Development">Frontend / React Development</option>
+                        <option value="Mobile Development">Mobile Development</option>
+                        <option value="UI/UX & Product Design">UI/UX &amp; Product Design</option>
+                        <option value="Cloud, DevOps & Security">Cloud, DevOps &amp; Security</option>
+                        <option value="IT & Networking">IT &amp; Networking</option>
+                      </select>
                     </div>
 
                     <div>
@@ -368,7 +431,7 @@ export function CareersPage() {
                       isLoading={isSubmitting}
                       rightIcon={<Send className="h-4 w-4" />}
                     >
-                      Submit General Application
+                      {selectedJob ? `Apply for ${selectedJob.title}` : 'Submit General Application'}
                     </Button>
                   </form>
                 )}

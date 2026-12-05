@@ -154,6 +154,8 @@ export interface AdminJobRecord {
   location: string;
   employmentType: string;
   summary: string;
+  responsibilities?: string[];
+  requirements?: string[];
   status: JobStatus;
   createdAt: string;
   _count?: { applications: number };

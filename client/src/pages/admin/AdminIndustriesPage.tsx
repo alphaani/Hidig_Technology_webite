@@ -31,6 +31,13 @@ interface IndustryForm {
   status: PublishStatus;
 }
 
+const toSlug = (text: string) =>
+  text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
 const emptyIndustry: IndustryForm = {
   indexCode: '01',
   name: '',
@@ -138,7 +145,14 @@ export function AdminIndustriesPage() {
             variant="primary"
             size="sm"
             leftIcon={<Plus className="h-4 w-4" />}
-            onClick={() => setForm(emptyIndustry)}
+            onClick={() => {
+              const nextNum = (query.data?.meta?.total ?? items.length) + 1;
+              setForm({
+                ...emptyIndustry,
+                indexCode: String(nextNum).padStart(2, '0'),
+                sortOrder: nextNum,
+              });
+            }}
           >
             Add Industry
           </Button>
@@ -189,7 +203,21 @@ export function AdminIndustriesPage() {
                 <input
                   required
                   value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  onChange={(e) => {
+                    const nextName = e.target.value;
+                    setForm((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            name: nextName,
+                            slug:
+                              !prev.id && (!prev.slug || prev.slug === toSlug(prev.name))
+                                ? toSlug(nextName)
+                                : prev.slug,
+                          }
+                        : prev,
+                    );
+                  }}
                   className={adminInputClass}
                 />
               </div>
